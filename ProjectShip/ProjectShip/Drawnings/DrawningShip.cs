@@ -1,6 +1,6 @@
-﻿using System;
+﻿using ProjectShip.Entities;
 
-namespace ProjectShip;
+namespace ProjectShip.Drawings;
 
 /// <summary>
 /// Класс, отвечающий за прорисовку и перемещение объекта-сущности
@@ -8,37 +8,37 @@ namespace ProjectShip;
 public class DrawingShip
 {
 	/// <summary>
-	/// Класс-сущность
+	/// Класс-сущность (protected для доступа из наследников)
 	/// </summary>
-	private EntityShip? _entityShip;
+	protected EntityShip? _entityShip;
 
 	/// <summary>
-	/// Левая координата прорисовки корабля
+	/// Левая координата прорисовки
 	/// </summary>
-	private int? _startPosX;
+	protected int? _startPosX;
 
 	/// <summary>
-	/// Верхняя координата прорисовки корабля
+	/// Верхняя координата прорисовки
 	/// </summary>
-	private int? _startPosY;
+	protected int? _startPosY;
 
 	/// <summary>
 	/// Ширина прорисовки корабля
 	/// </summary>
-	private readonly int _drawningShipWidth = 110;
+	protected int _drawningShipWidth = 110;
 
 	/// <summary>
 	/// Высота прорисовки корабля
 	/// </summary>
-	private readonly int _drawningShipHeight = 50;
+	protected int _drawningShipHeight = 50;
 
 	/// <summary>
-	/// Левая координата прорисовки корабля
+	/// Левая координата прорисовки
 	/// </summary>
 	public int? PosX => _startPosX;
 
 	/// <summary>
-	/// Верхняя координата прорисовки корабля
+	/// Верхняя координата прорисовки
 	/// </summary>
 	public int? PosY => _startPosY;
 
@@ -48,35 +48,44 @@ public class DrawingShip
 	public double? ShipStep => _entityShip?.Step;
 
 	/// <summary>
-	/// Ширина прорисовки корабля
+	/// Ширина прорисовки
 	/// </summary>
 	public int DrawingShipWidth => _drawningShipWidth;
 
 	/// <summary>
-	/// Высота прорисовки корабля
+	/// Высота прорисовки
 	/// </summary>
 	public int DrawingShipHeight => _drawningShipHeight;
 
 	/// <summary>
-	/// Инициализация свойств
+	/// Приватный конструктор для инициализации координат
 	/// </summary>
-	/// <param name="speed">Скорость</param>
-	/// <param name="weight">Вес корабля</param>
-	/// <param name="bodyColor">Основной цвет</param>
-	/// <param name="deckCount">Количество палуб</param>
-	public void Init(int speed, double weight, Color bodyColor, int deckCount)
+	private DrawingShip()
 	{
-		_entityShip = new EntityShip();
-		_entityShip.Init(speed, weight, bodyColor, deckCount);
 		_startPosX = null;
 		_startPosY = null;
 	}
 
 	/// <summary>
+	/// Конструктор для базового корабля
+	/// </summary>
+	public DrawingShip(int speed, double weight, Color bodyColor, int deckCount) : this()
+	{
+		_entityShip = new EntityShip(speed, weight, bodyColor, deckCount);
+	}
+
+	/// <summary>
+	/// Конструктор для изменения размеров (для наследников)
+	/// </summary>
+	protected DrawingShip(int width, int height) : this()
+	{
+		_drawningShipWidth = width;
+		_drawningShipHeight = height;
+	}
+
+	/// <summary>
 	/// Установка позиции
 	/// </summary>
-	/// <param name="x">Координата X</param>
-	/// <param name="y">Координата Y</param>
 	public void SetPosition(int x, int y)
 	{
 		_startPosX = x;
@@ -84,66 +93,45 @@ public class DrawingShip
 	}
 
 	/// <summary>
-	/// Сдвиг изображения влево
+	/// Сдвиг влево
 	/// </summary>
 	public void MoveLeft()
 	{
-		if (_entityShip is null || !_startPosX.HasValue)
-		{
-			return;
-		}
-
+		if (_entityShip is null || !_startPosX.HasValue) return;
 		_startPosX -= (int)_entityShip.Step;
 	}
 
 	/// <summary>
-	/// Сдвиг изображения вправо
+	/// Сдвиг вправо
 	/// </summary>
 	public void MoveRight()
 	{
-		if (_entityShip is null || !_startPosX.HasValue)
-		{
-			return;
-		}
-
+		if (_entityShip is null || !_startPosX.HasValue) return;
 		_startPosX += (int)_entityShip.Step;
 	}
 
 	/// <summary>
-	/// Сдвиг изображения вверх
+	/// Сдвиг вверх
 	/// </summary>
 	public void MoveUp()
 	{
-		if (_entityShip is null || !_startPosY.HasValue)
-		{
-			return;
-		}
-
+		if (_entityShip is null || !_startPosY.HasValue) return;
 		_startPosY -= (int)_entityShip.Step;
 	}
 
 	/// <summary>
-	/// Сдвиг изображения вниз
+	/// Сдвиг вниз
 	/// </summary>
 	public void MoveDown()
 	{
-		if (_entityShip is null || !_startPosY.HasValue)
-		{
-			return;
-		}
-
+		if (_entityShip is null || !_startPosY.HasValue) return;
 		_startPosY += (int)_entityShip.Step;
 	}
 
 	/// <summary>
-	/// Прорисовка объекта
+	/// Прорисовка объекта (виртуальный для переопределения)
 	/// </summary>
-	/// <param name="g"></param>
-	/// <summary>
-	/// Прорисовка объекта
-	/// </summary>
-	/// <param name="g"></param>
-	public void DrawTransport(Graphics g)
+	public virtual void DrawTransport(Graphics g)
 	{
 		if (_entityShip is null || !_startPosX.HasValue || !_startPosY.HasValue)
 		{
@@ -155,13 +143,13 @@ public class DrawingShip
 
 		using (Pen blackPen = new Pen(Color.Black, 1.5f))
 		{
-			// Корпус корабля 
+			// Корпус корабля
 			Point[] hullPoints = new Point[]
 			{
-			new Point(x + 20, y + 50),
-			new Point(x + 0, y + 35),
-			new Point(x + 105, y + 35),
-			new Point(x + 85, y + 50)
+				new Point(x + 20, y + 50),
+				new Point(x + 0, y + 35),
+				new Point(x + 105, y + 35),
+				new Point(x + 85, y + 50)
 			};
 
 			using (SolidBrush hullBrush = new SolidBrush(Color.Gray))
@@ -170,7 +158,7 @@ public class DrawingShip
 				g.DrawPolygon(blackPen, hullPoints);
 			}
 
-			// УСЛОЖНЕННАЯ ЧАСТЬ: отображение количества палуб
+			// ========== УСЛОЖНЕННАЯ ЧАСТЬ: отображение количества палуб ==========
 			if (_entityShip.DeckCount > 1)
 			{
 				using (Pen deckPen = new Pen(Color.SaddleBrown, 1.5f))
@@ -186,7 +174,7 @@ public class DrawingShip
 				}
 			}
 
-			// Рубка 
+			// Рубка
 			Rectangle superstructure = new Rectangle(x + 35, y + 22, 40, 18);
 			using (SolidBrush superBrush = new SolidBrush(Color.DarkOliveGreen))
 			{
@@ -194,7 +182,7 @@ public class DrawingShip
 				g.DrawRectangle(blackPen, superstructure);
 			}
 
-			// Башня 
+			// Башня
 			Rectangle turret = new Rectangle(x + 75, y + 28, 18, 10);
 			using (SolidBrush turretBrush = new SolidBrush(Color.DarkGreen))
 			{
@@ -202,31 +190,31 @@ public class DrawingShip
 				g.DrawEllipse(blackPen, turret);
 			}
 
-			// Пушка 
+			// Пушка
 			using (Pen gunPen = new Pen(Color.Black, 2f))
 			{
 				g.DrawLine(gunPen, x + 93, y + 33, x + 110, y + 33);
 			}
 
-			// Мачта 
+			// Мачта
 			using (Pen mastPen = new Pen(Color.Brown, 2f))
 			{
 				g.DrawLine(mastPen, x + 50, y + 22, x + 50, y + 0);
 			}
 
-			// Флаг 
+			// Флаг
 			Point[] flagPoints = new Point[]
 			{
-			new Point(x + 50, y + 2),
-			new Point(x + 63, y + 5),
-			new Point(x + 50, y + 8)
+				new Point(x + 50, y + 2),
+				new Point(x + 63, y + 5),
+				new Point(x + 50, y + 8)
 			};
 			using (SolidBrush flagBrush = new SolidBrush(Color.Red))
 			{
 				g.FillPolygon(flagBrush, flagPoints);
 			}
 
-			// Труба 
+			// Труба
 			Rectangle chimney = new Rectangle(x + 62, y + 12, 8, 15);
 			using (SolidBrush chimneyBrush = new SolidBrush(Color.DarkGray))
 			{
@@ -234,7 +222,7 @@ public class DrawingShip
 				g.DrawRectangle(blackPen, chimney);
 			}
 
-			// Иллюминаторы 
+			// Иллюминаторы
 			using (SolidBrush windowBrush = new SolidBrush(Color.Yellow))
 			{
 				int[] xPositions = { 28, 45, 62, 79 };

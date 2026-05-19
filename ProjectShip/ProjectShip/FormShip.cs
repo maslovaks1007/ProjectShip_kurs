@@ -1,52 +1,51 @@
-﻿namespace ProjectShip;
+﻿using ProjectShip.Drawings;
+using ProjectShip.Drawnings;
+using ProjectShip.MovementStrategy;
+
+namespace ProjectShip;
 
 public partial class FormShip : Form
 {
-	/// <summary>
-	/// Поле-объект полотно
-	/// </summary>
 	private readonly CanvasForShip _canvas;
-
-	/// <summary>
-	/// Поле для фиксации состояния для следующего шага проверки выхода за границы
-	/// </summary>
 	private DirectionType _checkBordersState;
+	private BaseTemplateMovement? _templateMovement;
 
-	/// <summary>
-	/// Инициализация формы
-	/// </summary>
 	public FormShip()
 	{
 		InitializeComponent();
 		_canvas = new CanvasForShip();
 		_canvas.SetPictureSize(pictureBoxShip.Width, pictureBoxShip.Height);
 		_checkBordersState = DirectionType.None;
+
+		comboBoxDestination.Items.Clear();
+		comboBoxDestination.Items.Add("К центру");
+		comboBoxDestination.Items.Add("К правому нижнему углу");
+		comboBoxDestination.DropDownStyle = ComboBoxStyle.DropDownList;
+		comboBoxDestination.Enabled = false;
 	}
 
-	/// <summary>
-	/// Метод прорисовки корабля
-	/// </summary>
 	private void Draw() => pictureBoxShip.Image = _canvas.DrawCanvas();
 
 	/// <summary>
-	/// Обработка нажатия кнопки "Создать"
+	/// Создание простого корабля (с палубами)
 	/// </summary>
 	private void ButtonCreateShip_Click(object sender, EventArgs e)
 	{
 		Random random = new();
-		DrawingShip ship = new();
 
-		// Случайные характеристики
 		int speed = random.Next(100, 300);
 		double weight = random.Next(1000, 3000);
 		Color bodyColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
-		int deckCount = random.Next(1, 4); // Количество палуб: 1, 2, 3
+		int deckCount = random.Next(1, 4);
 
-		ship.Init(speed, weight, bodyColor, deckCount);
+		DrawingShip ship = new DrawingShip(speed, weight, bodyColor, deckCount);
 
 		if (_canvas.InsertShip(ship))
 		{
 			_canvas.SetShipPosition(random.Next(10, 100), random.Next(10, 100));
+			comboBoxDestination.Enabled = true;
+			comboBoxDestination.SelectedIndex = -1;
+			_templateMovement = null;
 			Draw();
 
 			Text = $"Корабль - Скорость: {speed}, Вес: {weight}, Палубы: {deckCount}";
@@ -54,8 +53,33 @@ public partial class FormShip : Form
 	}
 
 	/// <summary>
-	/// Перемещение объекта по форме (нажатие кнопок навигации)
+	/// Создание линкора (продвинутого объекта)
 	/// </summary>
+	private void ButtonCreateBattleship_Click(object sender, EventArgs e)
+	{
+		Random random = new();
+
+		int speed = random.Next(100, 300);
+		double weight = random.Next(1000, 3000);
+		Color bodyColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
+		Color additionalColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
+		int deckCount = random.Next(1, 4);
+
+		DrawingBattleship battleship = new DrawingBattleship(speed, weight, bodyColor, deckCount, additionalColor);
+
+		if (_canvas.InsertShip(battleship))
+		{
+			_canvas.SetShipPosition(random.Next(10, 100), random.Next(10, 100));
+			comboBoxDestination.Enabled = true;
+			comboBoxDestination.SelectedIndex = -1;
+			_templateMovement = null;
+			Draw();
+
+			Text = $"ЛИНКОР - Скорость: {speed}, Вес: {weight}, " +
+				   $"Палубы: {deckCount})";
+		}
+	}
+
 	private void ButtonMove_Click(object sender, EventArgs e)
 	{
 		string name = ((Button)sender)?.Name ?? string.Empty;
@@ -63,18 +87,10 @@ public partial class FormShip : Form
 
 		switch (name)
 		{
-			case "buttonUp":
-				direction = DirectionType.Up;
-				break;
-			case "buttonDown":
-				direction = DirectionType.Down;
-				break;
-			case "buttonLeft":
-				direction = DirectionType.Left;
-				break;
-			case "buttonRight":
-				direction = DirectionType.Right;
-				break;
+			case "buttonUp": direction = DirectionType.Up; break;
+			case "buttonDown": direction = DirectionType.Down; break;
+			case "buttonLeft": direction = DirectionType.Left; break;
+			case "buttonRight": direction = DirectionType.Right; break;
 		}
 
 		if (_canvas.MoveTransport(direction))
@@ -83,9 +99,6 @@ public partial class FormShip : Form
 		}
 	}
 
-	/// <summary>
-	/// Проверка, что объект не выходит за границы при неверно заданных координатах
-	/// </summary>
 	private void ButtonCheckBorders_Click(object sender, EventArgs e)
 	{
 		Random random = new();
@@ -110,7 +123,37 @@ public partial class FormShip : Form
 				_checkBordersState = DirectionType.Down;
 				break;
 		}
+		Draw();
+	}
 
+	private void ComboBoxDestination_SelectedIndexChanged(object sender, EventArgs e)
+	{
+		if (_canvas is null || _canvas.DrawingShip is null) return;
+
+		_templateMovement = comboBoxDestination.SelectedIndex switch
+		{
+			0 => new MoveToCenter(),
+			1 => new MoveToRightDownBorder(),
+			_ => null
+		};
+
+		if (_templateMovement is null) return;
+
+		_templateMovement.SetData(new MoveableAdapterShip(_canvas.DrawingShip),
+			pictureBoxShip.Width, pictureBoxShip.Height);
+		comboBoxDestination.Enabled = false;
+	}
+
+	private void ButtonMovementStep_Click(object sender, EventArgs e)
+	{
+		if (_templateMovement is null) return;
+
+		_templateMovement.MakeStep();
+		if (_templateMovement.IsFinishReached)
+		{
+			comboBoxDestination.Enabled = true;
+			comboBoxDestination.SelectedIndex = -1;
+		}
 		Draw();
 	}
 }

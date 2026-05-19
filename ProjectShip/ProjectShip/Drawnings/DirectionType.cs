@@ -1,4 +1,4 @@
-﻿namespace ProjectShip;
+﻿namespace ProjectShip.Drawnings;
 
 /// <summary>
 /// Направление перемещения
