@@ -6,8 +6,7 @@ partial class FormShip
 
 	protected override void Dispose(bool disposing)
 	{
-		if (disposing && (components != null))
-			components.Dispose();
+		if (disposing && (components != null)) components.Dispose();
 		base.Dispose(disposing);
 	}
 
@@ -27,7 +26,6 @@ partial class FormShip
 		((System.ComponentModel.ISupportInitialize)pictureBoxShip).BeginInit();
 		SuspendLayout();
 
-		// pictureBoxShip
 		pictureBoxShip.Dock = DockStyle.Fill;
 		pictureBoxShip.Location = new Point(0, 0);
 		pictureBoxShip.Name = "pictureBoxShip";
@@ -35,27 +33,24 @@ partial class FormShip
 		pictureBoxShip.TabIndex = 0;
 		pictureBoxShip.TabStop = false;
 
-		// buttonCreateShip
 		buttonCreateShip.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 		buttonCreateShip.Location = new Point(12, 562);
 		buttonCreateShip.Name = "buttonCreateShip";
 		buttonCreateShip.Size = new Size(100, 30);
 		buttonCreateShip.TabIndex = 1;
-		buttonCreateShip.Text = "корабль";
+		buttonCreateShip.Text = "Создать корабль";
 		buttonCreateShip.UseVisualStyleBackColor = true;
 		buttonCreateShip.Click += ButtonCreateShip_Click;
 
-		// buttonCreateBattleship
 		buttonCreateBattleship.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 		buttonCreateBattleship.Location = new Point(118, 562);
 		buttonCreateBattleship.Name = "buttonCreateBattleship";
 		buttonCreateBattleship.Size = new Size(100, 30);
 		buttonCreateBattleship.TabIndex = 2;
-		buttonCreateBattleship.Text = "ЛИНКОР";
+		buttonCreateBattleship.Text = "Создать ЛИНКОР";
 		buttonCreateBattleship.UseVisualStyleBackColor = true;
 		buttonCreateBattleship.Click += ButtonCreateBattleship_Click;
 
-		// buttonLeft
 		buttonLeft.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 		buttonLeft.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
 		buttonLeft.Text = "←";
@@ -66,7 +61,6 @@ partial class FormShip
 		buttonLeft.UseVisualStyleBackColor = true;
 		buttonLeft.Click += ButtonMove_Click;
 
-		// buttonUp
 		buttonUp.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 		buttonUp.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
 		buttonUp.Text = "↑";
@@ -77,7 +71,6 @@ partial class FormShip
 		buttonUp.UseVisualStyleBackColor = true;
 		buttonUp.Click += ButtonMove_Click;
 
-		// buttonDown
 		buttonDown.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 		buttonDown.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
 		buttonDown.Text = "↓";
@@ -88,7 +81,6 @@ partial class FormShip
 		buttonDown.UseVisualStyleBackColor = true;
 		buttonDown.Click += ButtonMove_Click;
 
-		// buttonRight
 		buttonRight.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 		buttonRight.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
 		buttonRight.Text = "→";
@@ -99,7 +91,6 @@ partial class FormShip
 		buttonRight.UseVisualStyleBackColor = true;
 		buttonRight.Click += ButtonMove_Click;
 
-		// buttonCheckBorders
 		buttonCheckBorders.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 		buttonCheckBorders.Location = new Point(230, 562);
 		buttonCheckBorders.Name = "buttonCheckBorders";
@@ -109,7 +100,6 @@ partial class FormShip
 		buttonCheckBorders.UseVisualStyleBackColor = true;
 		buttonCheckBorders.Click += ButtonCheckBorders_Click;
 
-		// buttonMovementStep
 		buttonMovementStep.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 		buttonMovementStep.Location = new Point(360, 562);
 		buttonMovementStep.Name = "buttonMovementStep";
@@ -119,7 +109,6 @@ partial class FormShip
 		buttonMovementStep.UseVisualStyleBackColor = true;
 		buttonMovementStep.Click += ButtonMovementStep_Click;
 
-		// comboBoxDestination
 		comboBoxDestination.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 		comboBoxDestination.Location = new Point(470, 565);
 		comboBoxDestination.Name = "comboBoxDestination";
@@ -127,7 +116,6 @@ partial class FormShip
 		comboBoxDestination.TabIndex = 9;
 		comboBoxDestination.SelectedIndexChanged += ComboBoxDestination_SelectedIndexChanged;
 
-		// FormShip
 		AutoScaleDimensions = new SizeF(7F, 15F);
 		AutoScaleMode = AutoScaleMode.Font;
 		ClientSize = new Size(923, 597);
@@ -142,7 +130,7 @@ partial class FormShip
 		Controls.Add(buttonCreateShip);
 		Controls.Add(pictureBoxShip);
 		Name = "FormShip";
-		Text = "Линкор - Лабораторная работа №2";
+		Text = "Корабль - Лабораторная работа №3";
 		((System.ComponentModel.ISupportInitialize)pictureBoxShip).EndInit();
 		ResumeLayout(false);
 	}

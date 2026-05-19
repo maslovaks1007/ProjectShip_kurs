@@ -26,20 +26,11 @@ public partial class FormShip : Form
 
 	private void Draw() => pictureBoxShip.Image = _canvas.DrawCanvas();
 
-	/// <summary>
-	/// Создание простого корабля (с палубами)
-	/// </summary>
-	private void ButtonCreateShip_Click(object sender, EventArgs e)
+	public void SetDrawingShip(DrawingShip ship) => InsertShipObject(ship);
+
+	private void InsertShipObject(DrawingShip ship, Random? random = null)
 	{
-		Random random = new();
-
-		int speed = random.Next(100, 300);
-		double weight = random.Next(1000, 3000);
-		Color bodyColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
-		int deckCount = random.Next(1, 4);
-
-		DrawingShip ship = new DrawingShip(speed, weight, bodyColor, deckCount);
-
+		random ??= new Random();
 		if (_canvas.InsertShip(ship))
 		{
 			_canvas.SetShipPosition(random.Next(10, 100), random.Next(10, 100));
@@ -47,18 +38,28 @@ public partial class FormShip : Form
 			comboBoxDestination.SelectedIndex = -1;
 			_templateMovement = null;
 			Draw();
-
-			Text = $"Корабль - Скорость: {speed}, Вес: {weight}, Палубы: {deckCount}";
 		}
 	}
 
-	/// <summary>
-	/// Создание линкора (продвинутого объекта)
-	/// </summary>
+	// Для тестирования - создаем случайный корабль
+	private void ButtonCreateShip_Click(object sender, EventArgs e)
+	{
+		Random random = new();
+		int speed = random.Next(100, 300);
+		double weight = random.Next(1000, 3000);
+		int deckCount = random.Next(1, 4);
+
+		// Случайный цвет рубки
+		Color bridgeColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
+
+		DrawingShip ship = new DrawingShip(speed, weight, bridgeColor, deckCount);
+		InsertShipObject(ship, random);
+		Text = $"Корабль - Скорость: {speed}, Вес: {weight}, Палубы: {deckCount}";
+	}
+
 	private void ButtonCreateBattleship_Click(object sender, EventArgs e)
 	{
 		Random random = new();
-
 		int speed = random.Next(100, 300);
 		double weight = random.Next(1000, 3000);
 		Color bodyColor = Color.FromArgb(random.Next(0, 256), random.Next(0, 256), random.Next(0, 256));
@@ -66,18 +67,8 @@ public partial class FormShip : Form
 		int deckCount = random.Next(1, 4);
 
 		DrawingBattleship battleship = new DrawingBattleship(speed, weight, bodyColor, deckCount, additionalColor);
-
-		if (_canvas.InsertShip(battleship))
-		{
-			_canvas.SetShipPosition(random.Next(10, 100), random.Next(10, 100));
-			comboBoxDestination.Enabled = true;
-			comboBoxDestination.SelectedIndex = -1;
-			_templateMovement = null;
-			Draw();
-
-			Text = $"ЛИНКОР - Скорость: {speed}, Вес: {weight}, " +
-				   $"Палубы: {deckCount})";
-		}
+		InsertShipObject(battleship, random);
+		Text = $"ЛИНКОР - Скорость: {speed}, Вес: {weight}, Палубы: {deckCount}";
 	}
 
 	private void ButtonMove_Click(object sender, EventArgs e)
@@ -93,16 +84,12 @@ public partial class FormShip : Form
 			case "buttonRight": direction = DirectionType.Right; break;
 		}
 
-		if (_canvas.MoveTransport(direction))
-		{
-			Draw();
-		}
+		if (_canvas.MoveTransport(direction)) Draw();
 	}
 
 	private void ButtonCheckBorders_Click(object sender, EventArgs e)
 	{
 		Random random = new();
-
 		switch (_checkBordersState)
 		{
 			case DirectionType.None:
@@ -138,16 +125,13 @@ public partial class FormShip : Form
 		};
 
 		if (_templateMovement is null) return;
-
-		_templateMovement.SetData(new MoveableAdapterShip(_canvas.DrawingShip),
-			pictureBoxShip.Width, pictureBoxShip.Height);
+		_templateMovement.SetData(new MoveableAdapterShip(_canvas.DrawingShip), pictureBoxShip.Width, pictureBoxShip.Height);
 		comboBoxDestination.Enabled = false;
 	}
 
 	private void ButtonMovementStep_Click(object sender, EventArgs e)
 	{
 		if (_templateMovement is null) return;
-
 		_templateMovement.MakeStep();
 		if (_templateMovement.IsFinishReached)
 		{

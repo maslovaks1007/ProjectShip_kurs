@@ -1,25 +1,15 @@
-﻿using ProjectShip.Drawnings;
-using ProjectShip.Entities;
+﻿using ProjectShip.Entities;
 
 namespace ProjectShip.Drawings;
 
-/// <summary>
-/// Класс прорисовки линкора (продвинутый объект)
-/// </summary>
 public class DrawingBattleship : DrawingShip
 {
-	/// <summary>
-	/// Конструктор линкора (оба признака всегда true)
-	/// </summary>
 	public DrawingBattleship(int speed, double weight, Color bodyColor, int deckCount, Color additionalColor)
-		: base(139, 53)
+		: base(130, 65)
 	{
 		_entityShip = new EntityBattleship(speed, weight, bodyColor, deckCount, additionalColor);
 	}
 
-	/// <summary>
-	/// Переопределенный метод прорисовки
-	/// </summary>
 	public override void DrawTransport(Graphics g)
 	{
 		if (_entityShip is null || _entityShip is not EntityBattleship battleship ||
@@ -33,7 +23,7 @@ public class DrawingBattleship : DrawingShip
 
 		using (Pen blackPen = new Pen(Color.Black, 1.5f))
 		{
-			// Орудийная башня 
+			// Орудийная башня (ВСЕГДА ЕСТЬ) - рисуется справа от корпуса
 			using (SolidBrush gunBrush = new SolidBrush(battleship.AdditionalColor))
 			{
 				// Дополнительная башня
@@ -63,11 +53,16 @@ public class DrawingBattleship : DrawingShip
 				}
 			}
 
+			_startPosX += 0;
+			_startPosY -= 0;
 
 			// Вызываем базовую прорисовку
 			base.DrawTransport(g);
 
-			// Ракетный отсек 
+			_startPosX -= 0;
+			_startPosY += 0;
+
+			// Ракетный отсек
 			using (SolidBrush rocketBrush = new SolidBrush(battleship.AdditionalColor))
 			{
 				// Ракетная установка
